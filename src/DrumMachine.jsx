@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React from "react";
 
 export default function DrumMachine() {
-  const pads = [
+  // Pads array is memoized to prevent recreation on every render
+  const pads = React.useMemo(() => [
     { key: "Q", name: "Heater-1", url: "https://s3.amazonaws.com/freecodecamp/drums/Heater-1.mp3" },
     { key: "W", name: "Heater-2", url: "https://s3.amazonaws.com/freecodecamp/drums/Heater-2.mp3" },
     { key: "E", name: "Heater-3", url: "https://s3.amazonaws.com/freecodecamp/drums/Heater-3.mp3" },
@@ -11,29 +12,28 @@ export default function DrumMachine() {
     { key: "Z", name: "Kick-n'-Hat", url: "https://s3.amazonaws.com/freecodecamp/drums/Kick_n_Hat.mp3" },
     { key: "X", name: "Kick", url: "https://s3.amazonaws.com/freecodecamp/drums/RP4_KICK_1.mp3" },
     { key: "C", name: "Closed-HH", url: "https://s3.amazonaws.com/freecodecamp/drums/Cev_H2.mp3" },
-  ];
+  ], []);
 
-  const [display, setDisplay] = useState("Play a sound");
-  const [powerOn, setPowerOn] = useState(true);
-  const [volume, setVolume] = useState(1);
+  const [display, setDisplay] = React.useState("Play a sound");
+  const [powerOn, setPowerOn] = React.useState(true);
+  const [volume, setVolume] = React.useState(1);
 
-  const playSound = useCallback(
-    (key, name) => {
-      if (!powerOn) {
-        setDisplay("");
-        return;
-      }
-      const audio = document.getElementById(key);
-      if (!audio) return;
-      audio.currentTime = 0;
-      audio.volume = volume;
-      audio.play();
-      setDisplay(name);
-    },
-    [powerOn, volume]
-  );
+  // playSound is memoized so useEffect dependencies are stable
+  const playSound = React.useCallback((key, name) => {
+    if (!powerOn) {
+      setDisplay("");
+      return;
+    }
+    const audio = document.getElementById(key);
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.volume = volume;
+    audio.play();
+    setDisplay(name);
+  }, [powerOn, volume]);
 
-  useEffect(() => {
+  // Keydown listener
+  React.useEffect(() => {
     const handleKeyDown = (e) => {
       const key = e.key.toUpperCase();
       const pad = pads.find((p) => p.key === key);
@@ -70,7 +70,7 @@ export default function DrumMachine() {
             max="1"
             step="0.01"
             value={volume}
-            onChange={(e) => setVolume(parseFloat(e.target.value))}
+            onChange={e => setVolume(parseFloat(e.target.value))}
           />
         </label>
       </div>
@@ -86,7 +86,7 @@ export default function DrumMachine() {
             <input
               type="checkbox"
               checked={powerOn}
-              onChange={() => setPowerOn((prev) => !prev)}
+              onChange={() => setPowerOn(prev => !prev)}
             />
             <span className="slider round"></span>
           </label>
@@ -95,7 +95,9 @@ export default function DrumMachine() {
       </div>
 
       <p className="hint">(Q W E / A S D / Z X C)</p>
+
       <br />
+
       <p>
         Designed and created by <br />
         <em>Dev Johan Swart</em>
