@@ -25,7 +25,7 @@ export default function DrumMachine() {
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [pads, playSoun]);
 
   const playSound = (key, name) => {
 
