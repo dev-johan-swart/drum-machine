@@ -17,21 +17,11 @@ export default function DrumMachine() {
   const [powerOn, setPowerOn] = React.useState(true);
   const [volume, setVolume] = React.useState(1);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e) => {
-      const key = e.key.toUpperCase();
-      const pad = pads.find((p) => p.key === key);
-      if (pad) playSound(key, pad.name);
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [pads, playSoun]);
-
+  // Play sound function (must be above useEffect)
   const playSound = (key, name) => {
-
     if (!powerOn) {
-      setDisplay("");  
-      return;     
+      setDisplay("");
+      return;
     }
     const audio = document.getElementById(key);
     if (!audio) return;
@@ -41,9 +31,21 @@ export default function DrumMachine() {
     setDisplay(name);
   };
 
+  // Handle keyboard input
+  React.useEffect(() => {
+    const handleKeyDown = (e) => {
+      const key = e.key.toUpperCase();
+      const pad = pads.find((p) => p.key === key);
+      if (pad) playSound(key, pad.name);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [pads, powerOn, volume]);
+
   return (
     <div id="drum-machine" className="drum-and-volume">
       <h1>My Drum Machine</h1>
+
       <div className="drum-grid">
         {pads.map((pad) => (
           <div
@@ -67,7 +69,7 @@ export default function DrumMachine() {
             max="1"
             step="0.01"
             value={volume}
-            onChange={e => setVolume(parseFloat(e.target.value))}
+            onChange={(e) => setVolume(parseFloat(e.target.value))}
           />
         </label>
       </div>
@@ -77,26 +79,26 @@ export default function DrumMachine() {
       </div>
 
       <div className="controls">
-
-      <div className="power-control">
-       <span className="power-label">Power</span>
-        <label className="switch">
-          <input 
-          type="checkbox" 
-          checked={powerOn}
-          onChange={() => setPowerOn(prev => !prev)}
-          />
-          <span className="slider round"></span>
-        </label>
-        <span>{powerOn ? "On" : "Off"}</span>
+        <div className="power-control">
+          <span className="power-label">Power</span>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={powerOn}
+              onChange={() => setPowerOn((prev) => !prev)}
+            />
+            <span className="slider round"></span>
+          </label>
+          <span>{powerOn ? "On" : "Off"}</span>
+        </div>
       </div>
-     </div>
+
       <p className="hint">(Q W E / A S D / Z X C)</p>
       <br />
-      <p>Designed and created by <br />
-       <em>Dev Johan Swart</em>
+      <p>
+        Designed and created by <br />
+        <em>Dev Johan Swart</em>
       </p>
     </div>
   );
 }
-
