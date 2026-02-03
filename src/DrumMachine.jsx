@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 
 export default function DrumMachine() {
   const pads = [
@@ -13,26 +13,27 @@ export default function DrumMachine() {
     { key: "C", name: "Closed-HH", url: "https://s3.amazonaws.com/freecodecamp/drums/Cev_H2.mp3" },
   ];
 
-  const [display, setDisplay] = React.useState("Play a sound");
-  const [powerOn, setPowerOn] = React.useState(true);
-  const [volume, setVolume] = React.useState(1);
+  const [display, setDisplay] = useState("Play a sound");
+  const [powerOn, setPowerOn] = useState(true);
+  const [volume, setVolume] = useState(1);
 
-  // Play sound function (must be above useEffect)
-  const playSound = (key, name) => {
-    if (!powerOn) {
-      setDisplay("");
-      return;
-    }
-    const audio = document.getElementById(key);
-    if (!audio) return;
-    audio.currentTime = 0;
-    audio.volume = volume;
-    audio.play();
-    setDisplay(name);
-  };
+  const playSound = useCallback(
+    (key, name) => {
+      if (!powerOn) {
+        setDisplay("");
+        return;
+      }
+      const audio = document.getElementById(key);
+      if (!audio) return;
+      audio.currentTime = 0;
+      audio.volume = volume;
+      audio.play();
+      setDisplay(name);
+    },
+    [powerOn, volume]
+  );
 
-  // Handle keyboard input
-  React.useEffect(() => {
+  useEffect(() => {
     const handleKeyDown = (e) => {
       const key = e.key.toUpperCase();
       const pad = pads.find((p) => p.key === key);
@@ -40,7 +41,7 @@ export default function DrumMachine() {
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [pads, powerOn, volume]);
+  }, [pads, playSound]);
 
   return (
     <div id="drum-machine" className="drum-and-volume">
